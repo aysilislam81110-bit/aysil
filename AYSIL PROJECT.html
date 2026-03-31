@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Micro-Universe | Mega Interactive Project</title>
+    <style>
+        /* ========================================
+           1. THE COLOR PALETTE (Blue & Green)
+           ======================================== */
+        :root {
+            --deep-sea: #001d3d;
+            --ocean-blue: #003566;
+            --aqua: #00a8e8;
+            --emerald: #2d6a4f;
+            --leaf: #52b788;
+            --mint: #d8f3dc;
+            --white: #ffffff;
+            --coral: #ff4d6d;
+            --glass: rgba(255, 255, 255, 0.1);
+        }
+
+        /* ========================================
+           2. RESET & GLOBAL
+           ======================================== */
+        * { margin: 0; padding: 0; box-sizing: border-box; scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(180deg, #eaf4f4 0%, #90e0ef 5%, var(--deep-sea) 100%);
+            color: var(--white);
+            overflow-x: hidden;
+        }
+
+        /* ========================================
+           3. FLOATING HELPER (Aqua-Bot)
+           ======================================== */
+        #helper-container {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+
+        #helper-bubble {
+            background: var(--white);
+            color: var(--deep-sea);
+            padding: 15px;
+            border-radius: 20px;
+            margin-bottom: 10px;
+            width: 200px;
+            font-size: 0.9rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            display: none;
+            border: 2px solid var(--leaf);
+        }
+
+        #helper-avatar {
+            width: 70px;
+            height: 70px;
+            background: var(--leaf);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2.5rem;
+            cursor: pointer;
+            box-shadow: 0 0 20px var(--leaf);
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+
+        /* ========================================
+           4. GAME: MICRO-CATCHER
+           ======================================== */
+        #game-canvas {
+            background: var(--ocean-blue);
+            border-radius: 20px;
+            cursor: crosshair;
+            display: block;
+            margin: 20px auto;
+            border: 4px solid var(--mint);
+        }
+
+        .game-stats {
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: var(--mint);
+        }
+
+        /* ========================================
+           5. SECTION STYLING
+           ======================================== */
+        .container { max-width: 1100px; margin: 0 auto; padding: 50px 20px; }
+
+        .card {
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 50px;
+            border-radius: 40px;
+            margin-bottom: 100px;
+            transition: 0.4s;
+        }
+
+        .card:hover { transform: scale(1.01); border-color: var(--leaf); }
+
+        h1, h2 { 
+            background: linear-gradient(to right, var(--mint), var(--aqua));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 20px;
+        }
+
+        h1 { font-size: 4rem; text-align: center; }
+
+        /* ========================================
+           6. DECOMPOSITION GAME (Matching)
+           ======================================== */
+        .match-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            background: rgba(0,0,0,0.2);
+            padding: 20px;
+            border-radius: 20px;
+        }
+
+        .draggable {
+            background: var(--leaf);
+            padding: 10px;
+            border-radius: 10px;
+            cursor: grab;
+            text-align: center;
+            color: var(--deep-sea);
+            font-weight: bold;
+        }
+
+        .dropzone {
+            background: var(--glass);
+            height: 50px;
+            border: 2px dashed var(--mint);
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* ========================================
+           7. BIG DATA TABLE
+           ======================================== */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .data-table th { background: var(--emerald); padding: 15px; }
+        .data-table td { padding: 15px; border-bottom: 1px solid var(--glass); }
+
+    </style>
+</head>
+<body>
+
+    <div id="helper-container">
+        <div id="helper-bubble">Hello! I'm Aqua. Scroll down to start your mission!</div>
+        <div id="helper-avatar" onclick="talkToMe()">🤖</div>
+    </div>
+
+    <section style="height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center;">
+        <p style="letter-spacing: 5px; color: var(--leaf);">MISSION: SAVE THE OCEAN</p>
+        <h1>THE MICRO-PLASTIC<br>CRISIS</h1>
+        <p style="max-width: 600px; text-align: center; margin-top: 20px;">
+            A detailed, interactive investigation into the tiny particles destroying our ecosystems.
+        </p>
+        <a href="#intro" style="margin-top: 50px; color: var(--mint); text-decoration: none;">⬇ DIVE DOWN ⬇</a>
+    </section>
+
+    <div class="container">
+
+        <section id="intro" class="card">
+            <h2>01. The Invisible Enemy</h2>
+            <p>Microplastics are tiny pieces of plastic debris, usually smaller than 5 millimeters. Because they are so small, they pass through water filtration systems and end up in our food, water, and air.</p>
+            <div style="display: flex; gap: 20px; margin-top: 30px; flex-wrap: wrap;">
+                <div style="flex: 1; background: var(--emerald); padding: 20px; border-radius: 20px;">
+                    <h3>Primary</h3>
+                    <p>Designed for use in exfoliants (microbeads) and industrial raw material (nurdles).</p>
+                </div>
+                <div style="flex: 1; background: var(--ocean-blue); padding: 20px; border-radius: 20px;">
+                    <h3>Secondary</h3>
+                    <p>Weathered fragments of larger items like tires, bottles, and fishing nets.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="card" style="text-align: center;">
+            <h2>02. Mini-Game: Micro-Catcher</h2>
+            <p>Can you catch the microplastics before they sink to the deep ocean floor?</p>
+            <div class="game-stats">Score: <span id="score">0</span> | Missed: <span id="missed">0</span></div>
+            <canvas id="game-canvas" width="600" height="300"></canvas>
+            <button onclick="startGame()" style="padding: 10px 30px; border-radius: 50px; border: none; background: var(--leaf); font-weight: bold; cursor: pointer;">START GAME</button>
+        </section>
+
+        <section class="card">
+            <h2>03. Detailed Polymer Analysis</h2>
+            <p>There are many "flavors" of plastic. Here is the technical breakdown:</p>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Type</th>
+                        <th>Density</th>
+                        <th>Found In...</th>
+                        <th>Biodegradability</th>
+                    </tr>
+                </thead>
+                <tbody id="table-body">
+                    </tbody>
+            </table>
+        </section>
+
+        <section class="card">
+            <h2>04. Match the Timeline</h2>
+            <p>Drag the item to its correct decomposition time (in years).</p>
+            <div class="match-container">
+                <div class="draggable" draggable="true" ondragstart="drag(event)" id="drag1">Plastic Bag</div>
+                <div class="dropzone" ondrop="drop(event, '20')" ondragover="allowDrop(event)">20 Years</div>
+                
+                <div class="draggable" draggable="true" ondragstart="drag(event)" id="drag2">Styrofoam Cup</div>
+                <div class="dropzone" ondrop="drop(event, '50')" ondragover="allowDrop(event)">50 Years</div>
+                
+                <div class="draggable" draggable="true" ondragstart="drag(event)" id="drag3">Water Bottle</div>
+                <div class="dropzone" ondrop="drop(event, '450')" ondragover="allowDrop(event)">450 Years</div>
+            </div>
+            <p id="match-feedback" style="margin-top: 20px; color: var(--leaf);"></p>
+        </section>
+
+        <section class="card" style="background: linear-gradient(45deg, var(--deep-sea), var(--emerald));">
+            <h2>05. Global Statistics</h2>
+            <div id="stats-container" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+                </div>
+        </section>
+
+    </div>
+
+    <footer style="padding: 50px; text-align: center; border-top: 1px solid var(--leaf); background: rgba(0,0,0,0.5);">
+        <p>Microplastics Educational Helper &copy; 2026</p>
+        <p style="font-size: 0.8rem; opacity: 0.6;">Built with HTML5, CSS3, and JavaScript</p>
+    </footer>
+
+    <script>
+        /* --- 1. HELPER BOT LOGIC --- */
+        const helperMsgs = [
+            "Did you know? Humans eat about 5 grams of plastic a week—the size of a credit card!",
+            "Look at the game below! Try to catch the sinking plastics.",
+            "Synthetic clothing like polyester is a huge source of microplastics.",
+            "Water bottles take 450 years to break down!",
+            "You're doing great! Keep learning to save the seas."
+        ];
+        
+        function talkToMe() {
+            const bubble = document.getElementById('helper-bubble');
+            bubble.style.display = 'block';
+            bubble.innerText = helperMsgs[Math.floor(Math.random() * helperMsgs.length)];
+            setTimeout(() => { bubble.style.display = 'none'; }, 5000);
+        }
+
+        /* --- 2. MICRO-CATCHER GAME --- */
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+        let score = 0;
+        let missed = 0;
+        let particles = [];
+        let gameRunning = false;
+
+        function startGame() {
+            gameRunning = true;
+            particles = [];
+            score = 0;
+            missed = 0;
+            document.getElementById('score').innerText = score;
+            document.getElementById('missed').innerText = missed;
+            animateGame();
+        }
+
+        canvas.addEventListener('mousedown', (e) => {
+            if(!gameRunning) return;
+            const rect = canvas.getBoundingClientRect();
+            const mouseX = e.clientX - rect.left;
+            const mouseY = e.clientY - rect.top;
+            
+            particles.forEach((p, index) => {
+                const dist = Math.hypot(p.x - mouseX, p.y - mouseY);
+                if(dist < p.size) {
+                    particles.splice(index, 1);
+                    score++;
+                    document.getElementById('score').innerText = score;
+                }
+            });
+        });
+
+        function animateGame() {
+            if(!gameRunning) return;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            if(Math.random() < 0.05) {
+                particles.push({ x: Math.random() * canvas.width, y: 0, size: 10, speed: Math.random() * 2 + 1 });
+            }
+
+            particles.forEach((p, index) => {
+                p.y += p.speed;
+                ctx.fillStyle = '#ff4d6d';
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+
+                if(p.y > canvas.height) {
+                    particles.splice(index, 1);
+                    missed++;
+                    document.getElementById('missed').innerText = missed;
+                    if(missed >= 10) {
+                        gameRunning = false;
+                        alert("Game Over! You missed 10 particles. Your score: " + score);
+                    }
+                }
+            });
+            requestAnimationFrame(animateGame);
+        }
+
+        /* --- 3. DATA INJECTION --- */
+        const plasticData = [
+            { t: "Polyester", d: "1.38 g/cm³", f: "Clothing", b: "500+ years" },
+            { t: "Polyethylene", d: "0.95 g/cm³", f: "Milk Jugs", b: "450 years" },
+            { t: "Polypropylene", d: "0.90 g/cm³", f: "Bottle Caps", b: "300 years" },
+            { t: "Nylon", d: "1.15 g/cm³", f: "Fishing Nets", b: "600 years" }
+        ];
+
+        const tbody = document.getElementById('table-body');
+        plasticData.forEach(p => {
+            tbody.innerHTML += `<tr><td>${p.t}</td><td>${p.d}</td><td>${p.f}</td><td>${p.b}</td></tr>`;
+        });
+
+        const stats = [
+            { n: "5 Trillion", d: "Pieces of plastic in the ocean" },
+            { n: "100 Million", d: "Marine mammals killed per year" },
+            { n: "35%", d: "From synthetic textiles" }
+        ];
+
+        const statBox = document.getElementById('stats-container');
+        stats.forEach(s => {
+            statBox.innerHTML += `<div style="text-align:center;"><h3>${s.n}</h3><p>${s.d}</p></div>`;
+        });
+
+        /* --- 4. MATCHING GAME LOGIC --- */
+        function allowDrop(ev) { ev.preventDefault(); }
+        function drag(ev) { ev.dataTransfer.setData("text", ev.target.id); }
+        function drop(ev, val) {
+            ev.preventDefault();
+            const data = ev.dataTransfer.getData("text");
+            const feedback = document.getElementById('match-feedback');
+            
+            // Basic check logic
+            if((data == "drag1" && val == "20") || (data == "drag2" && val == "50") || (data == "drag3" && val == "450")) {
+                ev.target.appendChild(document.getElementById(data));
+                feedback.innerText = "Correct! Nice matching!";
+            } else {
+                feedback.innerText = "Wrong container! Try again.";
+            }
+        }
+    </script>
+</body>
+</html>
